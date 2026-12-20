@@ -1,18 +1,24 @@
-class Solution(object):
-    def subArrayRanges(self, nums):
-        """
-        :type nums: List[int]
-        :rtype: int
-        """
-        range_sum = 0
-        for i in range(len(nums)):
-            min_val = float('inf')
-            max_val = float('-inf')
-            for j in range(i, len(nums)):
-                max_val = max(max_val, nums[j])
-                min_val = min(min_val, nums[j])
-                range_sum += max_val - min_val
+class Solution:
+    def subArrayRanges(self, nums: List[int]) -> int:
+        n, answer = len(nums), 0 
+        stack = []
         
-        return range_sum
+        # Find the sum of all the minimum.
+        for right in range(n + 1):
+            while stack and (right == n or nums[stack[-1]] >= nums[right]):
+                mid = stack.pop()
+                left = -1 if not stack else stack[-1]
+                answer -= nums[mid] * (mid - left) * (right - mid)
+            stack.append(right)
 
+        # Find the sum of all the maximum.
+        stack.clear()
+        for right in range(n + 1):
+            while stack and (right == n or nums[stack[-1]] <= nums[right]):
+                mid = stack.pop()
+                left = -1 if not stack else stack[-1]
+                answer += nums[mid] * (mid - left) * (right - mid)
+            stack.append(right)
+        
+        return answer
         
